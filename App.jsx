@@ -26,6 +26,29 @@ const openFoundForm = () => {
   setTimeout(() => foundFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
 };
   const [reports, setReports] = useState([]);
+  const [showLogin, setShowLogin] = useState(false);
+const [authEmail, setAuthEmail] = useState('');
+const [authPassword, setAuthPassword] = useState('');
+const [isSignup, setIsSignup] = useState(false);
+const handleAuth = async () => {
+  const { data, error } = isSignup
+    ? await supabase.auth.signUp({
+        email: authEmail,
+        password: authPassword,
+      })
+    : await supabase.auth.signInWithPassword({
+        email: authEmail,
+        password: authPassword,
+      });
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  alert(isSignup ? 'Account created successfully!' : 'Login successful!');
+  setShowLogin(false);
+};
 
   async function loadReports() {
     const { data, error } = await supabase
@@ -109,9 +132,50 @@ const openFoundForm = () => {
           <a href="#about">About</a>
         </div>
 
-        <button className="login-btn">Login / Sign Up</button>
+        <button
+  className="login-btn"
+  onClick={() => {
+    setIsSignup(false);
+    setShowLogin(true);
+  }}
+>
+  Login / Sign Up
+</button>
       </nav>
+      {showLogin && (
+  <div className="auth-popup">
+    <div className="auth-box">
+      <h2>{isSignup ? 'Create Account' : 'Welcome Back!'}</h2>
 
+      <input
+        type="email"
+        placeholder="Email Address"
+        value={authEmail}
+        onChange={(e) => setAuthEmail(e.target.value)}
+      />
+
+      <input
+        type="password"
+        placeholder="Password (minimum 6 characters)"
+        value={authPassword}
+        onChange={(e) => setAuthPassword(e.target.value)}
+      />
+
+      <button onClick={handleAuth}>
+        {isSignup ? 'Sign Up' : 'Login'}
+      </button>
+
+      <p>
+        {isSignup ? 'Already have an account?' : "Don't have an account?"}
+        <button onClick={() => setIsSignup(!isSignup)}>
+          {isSignup ? 'Login' : 'Sign Up'}
+        </button>
+      </p>
+
+      <button onClick={() => setShowLogin(false)}>Close</button>
+    </div>
+  </div>
+)}
       <section className="hero" id="home">
         <div className="hero-content">
           <p className="tag">✦ THE SMART WAY TO RECONNECT</p>
