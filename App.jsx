@@ -1,6 +1,6 @@
 
 import './App.css';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { createClient } from '@supabase/supabase-js';
 
 const supabase = createClient(
@@ -13,6 +13,18 @@ function App() {
   const [searchTerm, setSearchTerm] = useState('');
   const [searchResults, setSearchResults] = useState([]);
   const [showFoundForm, setShowFoundForm] = useState(false);
+  const lostFormRef = useRef(null);
+const foundFormRef = useRef(null);
+
+const openLostForm = () => {
+  setShowForm(true);
+  setTimeout(() => lostFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
+};
+
+const openFoundForm = () => {
+  setShowFoundForm(true);
+  setTimeout(() => foundFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
+};
   const [reports, setReports] = useState([]);
 
   async function loadReports() {
@@ -117,14 +129,14 @@ function App() {
           <div className="hero-buttons">
             <button
               className="primary-btn"
-              onClick={() => setShowForm(true)}
+              onClick={openLostForm}
             >
               I Lost Something ↗
             </button>
 
             <button
               className="secondary-btn"
-              onClick={() => setShowFoundForm(true)}
+              onClick={openFoundForm}
             >
               I Found Something
             </button>
@@ -178,7 +190,7 @@ function App() {
       </section>
 
       {showForm && (
-        <div className="report-form">
+          <div className="report-form" ref={lostFormRef}>
           <h2>Report a Lost Item</h2>
           <p>Fill in the details of your lost item.</p>
           <input placeholder="Item Name" />
@@ -192,8 +204,8 @@ function App() {
         </div>
       )}
 
-      {showFoundForm && (
-        <div className="report-form">
+     {showFoundForm && (
+          <div className="report-form" ref={foundFormRef}>
           <h2>Report a Found Item</h2>
           <p>Help this item find its owner!</p>
           <input placeholder="Item Name" />
