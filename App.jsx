@@ -26,6 +26,21 @@ const openFoundForm = () => {
   setTimeout(() => foundFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
 };
   const [reports, setReports] = useState([]);
+  const [user, setUser] = useState(null);
+
+useEffect(() => {
+  supabase.auth.getSession().then(({ data }) => {
+    setUser(data.session?.user ?? null);
+  });
+
+  const { data: listener } = supabase.auth.onAuthStateChange(
+    (_event, session) => {
+      setUser(session?.user ?? null);
+    }
+  );
+
+  return () => listener.subscription.unsubscribe();
+}, []);
   const [showLogin, setShowLogin] = useState(false);
 const [authEmail, setAuthEmail] = useState('');
 const [authPassword, setAuthPassword] = useState('');
@@ -47,6 +62,7 @@ const handleAuth = async () => {
   }
 
   alert(isSignup ? 'Account created successfully!' : 'Login successful!');
+  setUser(data.user);
   setShowLogin(false);
 };
 
@@ -132,15 +148,30 @@ const handleAuth = async () => {
           <a href="#about">About</a>
         </div>
 
-        <button
-  className="login-btn"
-  onClick={() => {
-    setIsSignup(false);
-    setShowLogin(true);
-  }}
->
-  Login / Sign Up
-</button>
+      {user ? (
+  <>
+    <span>Welcome, {user.email}</span>
+    <button
+      className="login-btn"
+      onClick={async () => {
+        await supabase.auth.signOut();
+        setUser(null);
+      }}
+    >
+      Logout
+    </button>
+  </>
+) : (
+  <button
+    className="login-btn"
+    onClick={() => {
+      setIsSignup(false);
+      setShowLogin(true);
+    }}
+  >
+    Login / Sign Up
+  </button>
+)}  
       </nav>
       {showLogin && (
   <div className="auth-popup">
