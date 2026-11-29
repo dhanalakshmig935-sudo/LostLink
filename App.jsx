@@ -56,8 +56,9 @@ const openFoundForm = () => {
     const inputs = document.querySelectorAll('.report-form input');
     const location = inputs[1]?.value;
     const date = inputs[2]?.value;
+    const email = type === 'Lost' ? lostFormRef.current?.querySelector('input[type="email"]')?.value : '';
 
-    if (!itemName || !description || !location || !date) {
+    if (!itemName || !description || !location || !date || (type === 'Lost' && !email)) {
       alert('Please fill all the details!');
       return;
     }
@@ -71,6 +72,7 @@ const openFoundForm = () => {
           description,
           location,
           date,
+          email: email || null,
         },
       ])
       .select()
@@ -197,6 +199,7 @@ const openFoundForm = () => {
           <textarea placeholder="Describe your lost item" />
           <input placeholder="Where did you lose it?" />
           <input type="date" />
+          <input type="email" placeholder="Your Email Address" />
           <button onClick={() => saveReport('Lost')}>
             Submit Report
           </button>
