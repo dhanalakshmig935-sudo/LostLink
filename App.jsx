@@ -1,0 +1,223 @@
+
+import './App.css';
+import { useState } from 'react';
+function App() {
+  const [showForm, setShowForm] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [searchResults, setSearchResults] = useState([]);
+  const [showFoundForm, setShowFoundForm] = useState(false);
+  const [reports, setReports] = useState(
+  () => JSON.parse(localStorage.getItem('lostlinkReports') || '[]')
+);
+
+const saveReport = (type) => {
+  const itemName = document.querySelector('.report-form input')?.value;
+  const description = document.querySelector('.report-form textarea')?.value;
+  const inputs = document.querySelectorAll('.report-form input');
+  const location = inputs[1]?.value;
+  const date = inputs[2]?.value;
+
+  if (!itemName || !description || !location || !date) {
+    alert('Please fill all the details!');
+    return;
+  }
+
+  const newReport = {
+    id: Date.now(),
+    type,
+    itemName,
+    description,
+    location,
+    date,
+  };
+
+  const updatedReports = [...reports, newReport];
+
+  setReports(updatedReports);
+  localStorage.setItem('lostlinkReports', JSON.stringify(updatedReports));
+
+  alert('Report saved successfully!');
+};
+
+  return (
+    <div className="app">
+      <nav className="navbar">
+        <h2 className="logo">Lost<span>Link.</span></h2>
+
+        <div className="nav-links">
+          <a href="#home">Home</a>
+          <a href="#explore">Explore</a>
+          <a href="#about">About</a>
+        </div>
+
+        <button className="login-btn">Login / Sign Up</button>
+      </nav>
+
+      <section className="hero" id="home">
+        <div className="hero-content">
+          <p className="tag">✦ THE SMART WAY TO RECONNECT</p>
+
+          <h1>
+            Lost Something?
+            <br />
+            <span>Find It Here.</span>
+          </h1>
+
+          <p className="description">
+            Every lost item has a story. Let's help it find
+            its way back home. Report, discover and reconnect
+            with your belongings through LostLink.
+          </p>
+
+          <div className="hero-buttons">
+            <button
+  className="primary-btn"
+  onClick={() => setShowForm(true)}
+>
+  I Lost Something ↗
+</button>
+           <button
+  className="secondary-btn"
+  onClick={() => setShowFoundForm(true)}
+>
+  I Found Something
+</button>
+          </div>
+
+          <div className="stats">
+            <div>
+  <h2>{reports.length}</h2>
+  <p>Items Reported</p>
+</div>
+            <div>
+              <h2>1.8K+</h2>
+              <p>Items Reunited</p>
+            </div>
+            <div>
+              <h2>98%</h2>
+              <p>Happy Users</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="hero-visual">
+          <div className="circle">
+            <div className="search-icon">⌕</div>
+            <div className="floating-card card-one">
+              <span>🎒</span>
+              <div>
+                <b>Backpack</b>
+                <small>Recently found</small>
+              </div>
+            </div>
+            <div className="floating-card card-two">
+              <span>🔑</span>
+              <div>
+                <b>Keys</b>
+                <small>Waiting for owner</small>
+              </div>
+            </div>
+            <div className="floating-card card-three">
+              <span>📱</span>
+              <div>
+                <b>Smartphone</b>
+                <small>Recently reported</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      {showForm && (
+  <div className="report-form">
+    <h2>Report a Lost Item</h2>
+    <p>Fill in the details of your lost item.</p>
+    <input placeholder="Item Name" />
+    <textarea placeholder="Describe your lost item" />
+    <input placeholder="Where did you lose it?" />
+    <input type="date" /><button onClick={() => saveReport('Lost')}>
+    
+      Submit Report
+    </button>
+    <button onClick={() => setShowForm(false)}>Close</button>
+  </div>
+)}
+
+{showFoundForm && (
+  <div className="report-form">
+    <h2>Report a Found Item</h2>
+    <p>Help this item find its owner!</p>
+    <input placeholder="Item Name" />
+    <textarea placeholder="Describe the item you found" />
+    <input placeholder="Where did you find it?" />
+    <input type="date" />
+    <button onClick={() => saveReport('Found')}>
+      Submit Report
+    </button>
+    <button onClick={() => setShowFoundForm(false)}>Close</button>
+  </div>
+)}
+      <section className="saved-reports">
+  <h2>Recent Reports</h2>
+
+  {reports.map((report) => (
+    <div key={report.id} className="report-form">
+      <h3>{report.itemName}</h3>
+      <p>Type: {report.type}</p>
+      <p>Description: {report.description}</p>
+      <p>Location: {report.location}</p>
+      <p>Date: {report.date}</p>
+    </div>
+  ))}
+</section>
+      <section className="explore" id="explore">
+        <p className="tag">✦ START YOUR SEARCH</p>
+        <h2>Let's find what matters.</h2>
+        <p>One community. Thousands of connections.</p>
+
+        <div className="search-box">
+          <span>⌕</span>
+          <input
+  placeholder="Search lost items, bags, phones, keys..."
+  value={searchTerm}
+  onChange={(e) => setSearchTerm(e.target.value)}
+/>
+    <button onClick={() => {
+  const results = reports.filter((report) =>
+    String(report.itemName || '')
+      .toLowerCase()
+      .includes(searchTerm.trim().toLowerCase())
+  );
+  setSearchResults(results);
+}}>
+  Search
+</button>
+        </div>
+      </section>
+      {/* Search Results */}
+{searchResults.length > 0 ? (
+  <div className="saved-reports">
+    <h2>Search Results</h2>
+    {searchResults.map((item) => (
+      <div key={item.id} className="report-form">
+        <h3>{item.itemName}</h3>
+        <p>Type: {item.type}</p>
+        <p>Description: {item.description}</p>
+        <p>Location: {item.location}</p>
+        <p>Date: {item.date}</p>
+      </div>
+    ))}
+  </div>
+) : searchTerm.trim() !== '' && (
+  <p>No matching items found.</p>
+)}
+
+      <footer id="about">
+        <h2>LostLink.</h2>
+        <p>Lost today. Found tomorrow. Connected forever. 💜</p>
+        <small>© 2026 LostLink. All rights reserved.</small>
+      </footer>
+    </div>
+  );
+}
+
+export default App;
