@@ -90,11 +90,12 @@ const handleAuth = async () => {
   }, []);
 
   const saveReport = async (type) => {
-    const itemName = document.querySelector('.report-form input')?.value;
-    const description = document.querySelector('.report-form textarea')?.value;
-    const inputs = document.querySelectorAll('.report-form input');
-    const location = inputs[1]?.value;
-    const date = inputs[2]?.value;
+    const formRef = type === 'Lost' ? lostFormRef : foundFormRef;
+const itemName = formRef.current?.querySelector('input:not([type="date"]):not([type="email"])')?.value;
+const description = formRef.current?.querySelector('textarea')?.value;
+const inputs = formRef.current?.querySelectorAll('input');
+const location = inputs[1]?.value;
+const date = formRef.current?.querySelector('input[type="date"]')?.value;
     const email = type === 'Lost' ? lostFormRef.current?.querySelector('input[type="email"]')?.value : '';
 
     if (!itemName || !description || !location || !date || (type === 'Lost' && !email)) {
